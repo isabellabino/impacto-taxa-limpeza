@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Impacto da Calculadora de Limpeza</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box} body{margin:0}
+/* Relatório executivo em coluna única: conclusão, números-chave, gráfico, tabela, método. Paleta azul Seazone. */
+:root {
+  --bg:#ffffff; --surface:#f5f7fa; --surface2:#ebf3fa; --line:#dce2e8;
+  --ink:#1e1e1e; --muted:#5f6b77; --brand:#0e4e78; --brand2:#1982c4; --neg:#b0392b; --onbrand:#ffffff;
+  --font: "Inter", Arial, "Helvetica Neue", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0f1a24; --surface:#16232f; --surface2:#17324a; --line:#2a3a48;
+  --ink:#e8eef3; --muted:#9aa8b5; --brand:#1d5f8f; --brand2:#5aaee6; --neg:#f08a7c; --onbrand:#ffffff; color-scheme:dark; } }
+:root[data-theme="dark"] {
+  --bg:#0f1a24; --surface:#16232f; --surface2:#17324a; --line:#2a3a48;
+  --ink:#e8eef3; --muted:#9aa8b5; --brand:#1d5f8f; --brand2:#5aaee6; --neg:#f08a7c; --onbrand:#ffffff; color-scheme:dark; }
+body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.55; }
+.wrap { max-width:960px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:0 48px; }
+header.capa { background:var(--brand); color:var(--onbrand); }
+header.capa .wrap { padding-block:32px 28px; display:grid; gap:6px; }
+.eyebrow { font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.85; font-weight:600; }
+h1 { font-size:clamp(24px,4vw,32px); line-height:1.2; margin:0; text-wrap:balance; font-weight:700; }
+.capa p { margin:0; opacity:.9; max-width:62ch; }
+h2 { font-size:19px; margin:0; color:var(--brand2); font-weight:700; text-wrap:balance; }
+section { display:grid; gap:14px; margin-top:36px; }
+.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:24px; }
+.kpi { background:var(--surface); border-top:3px solid var(--brand2); padding:14px 16px; display:grid; gap:4px; align-content:start; }
+.kpi.dest { border-top-color:var(--neg); }
+.kpi .k { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:600; }
+.kpi .v { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
+.kpi .d { font-size:13px; color:var(--muted); }
+.concl { background:var(--surface2); padding:18px 20px; display:grid; gap:10px; }
+.concl ol { margin:0; padding-left:20px; display:grid; gap:8px; max-width:75ch; }
+.bars { display:grid; gap:8px; }
+.bar-row { display:grid; grid-template-columns:110px minmax(0,1fr) 150px; gap:12px; align-items:center; font-variant-numeric:tabular-nums; font-size:14px; border-radius:4px; }
+.bar-row:hover, .bar-row:focus-visible { background:var(--surface); outline:none; }
+.bar-lbl { font-weight:600; }
+.bar-track { height:16px; display:flex; }
+.bar { background:var(--brand2); height:100%; border-radius:0 4px 4px 0; }
+.bar-val { text-align:right; font-weight:600; }
+.bar-val small { color:var(--muted); font-weight:500; margin-left:8px; }
+.note { font-size:13px; color:var(--muted); max-width:75ch; margin:0; }
+.cmp { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.cmp div { background:var(--surface); padding:14px 16px; display:grid; gap:2px; }
+.cmp b { font-size:22px; font-variant-numeric:tabular-nums; }
+.tbl { overflow-x:auto; border:1px solid var(--line); }
+table { border-collapse:collapse; width:100%; font-size:14px; min-width:620px; }
+th { background:var(--brand); color:var(--onbrand); text-align:left; font-weight:600; padding:8px 10px; font-size:13px; position:sticky; top:0; }
+td { padding:7px 10px; border-top:1px solid var(--line); vertical-align:top; }
+tr:nth-child(even) td { background:var(--surface); }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+td.neg { color:var(--neg); font-weight:600; }
+.sub { display:block; font-size:12px; color:var(--muted); }
+tfoot td { font-weight:700; border-top:2px solid var(--brand2); background:var(--surface2) !important; }
+ul.met { margin:0; padding-left:20px; display:grid; gap:6px; max-width:80ch; font-size:14px; }
+footer { margin-top:36px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }
+@media (max-width:720px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .bar-row { grid-template-columns:90px minmax(0,1fr) 112px; font-size:13px; } .bar-val small { display:block; margin:0; } }
+@media (max-width:420px) { .cmp { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<header class="capa"><div class="wrap">
+  <span class="eyebrow">Seazone · Backoffice de Franquias · Adm/Fin</span>
+  <h1>Impacto da Calculadora de Taxa de Limpeza na receita das franquias</h1>
+  <p>Franquias com menos de 20 imóveis ativos · base de 02/12/2026</p>
+</div></header>
+<main class="wrap">
+<div class="kpis">
+  <div class="kpi dest"><span class="k">Impacto mensal</span><span class="v">−R$ 42.732</span><span class="d">−10,5% da receita de limpeza</span></div>
+  <div class="kpi"><span class="k">Receita de limpeza</span><span class="v">R$ 364.992</span><span class="d">por mês, repasses set–nov/26</span></div>
+  <div class="kpi"><span class="k">Escopo</span><span class="v">53 franquias</span><span class="d">516 imóveis · 1.770 limpezas/mês</span></div>
+  <div class="kpi"><span class="k">Ajustes pendentes</span><span class="v">R$ 1</span><span class="d">calculadora já aplicada</span></div>
+</div>
+
+<section class="concl">
+  <h2>Conclusões</h2>
+  <ol>
+    <li>A nova taxa reduz a receita de limpeza dessas franquias em <b>−R$ 42.732 por mês (−10,5%)</b>. Das 516 taxas, 299 caíram, 20 subiram, 52 ficaram iguais e 145 não tinham taxa antes da calculadora.</li>
+    <li>O impacto está concentrado: as 10 franquias mais afetadas somam <b>−R$ 26.747</b>, 63% do total. 19 franquias perdem 10% ou mais da receita de limpeza; 10 não têm impacto.</li>
+    <li>Os repasses ainda não mostram a queda inteira: a taxa média dos imóveis ajustados caiu −16,3%, mas a receita por limpeza caiu −5,3% até novembro. O restante deve aparecer nos próximos meses.</li>
+    <li>Não há ajuste relevante a fazer: as taxas no Sapron já seguem a calculadora (diferença total de R$ 0,85 por mês).</li>
+  </ol>
+</section>
+
+<section>
+  <h2>As 10 franquias com maior impacto mensal</h2>
+  <div class="bars" role="list"><div class="bar-row" tabindex="0" title="FLN-002-PAN: −R$ 5.036 por mês (−20,4%) · receita R$ 19.612 · 16 imóveis"><span class="bar-lbl">FLN-002-PAN</span><span class="bar-track"><span class="bar" style="width:100.0%"></span></span><span class="bar-val">−R$ 5.036<small>−20,4%</small></span></div><div class="bar-row" tabindex="0" title="BCB-004-CEN: −R$ 4.829 por mês (−16,7%) · receita R$ 24.021 · 19 imóveis"><span class="bar-lbl">BCB-004-CEN</span><span class="bar-track"><span class="bar" style="width:95.9%"></span></span><span class="bar-val">−R$ 4.829<small>−16,7%</small></span></div><div class="bar-row" tabindex="0" title="BCB-005-CEN: −R$ 2.557 por mês (−10,6%) · receita R$ 21.497 · 16 imóveis"><span class="bar-lbl">BCB-005-CEN</span><span class="bar-track"><span class="bar" style="width:50.8%"></span></span><span class="bar-val">−R$ 2.557<small>−10,6%</small></span></div><div class="bar-row" tabindex="0" title="CGH-003-MOM: −R$ 2.428 por mês (−10,6%) · receita R$ 20.394 · 18 imóveis"><span class="bar-lbl">CGH-003-MOM</span><span class="bar-track"><span class="bar" style="width:48.2%"></span></span><span class="bar-val">−R$ 2.428<small>−10,6%</small></span></div><div class="bar-row" tabindex="0" title="FLN-006-CAM: −R$ 2.303 por mês (−16,6%) · receita R$ 11.562 · 17 imóveis"><span class="bar-lbl">FLN-006-CAM</span><span class="bar-track"><span class="bar" style="width:45.7%"></span></span><span class="bar-val">−R$ 2.303<small>−16,6%</small></span></div><div class="bar-row" tabindex="0" title="FLN-008-CAM: −R$ 2.161 por mês (−16,2%) · receita R$ 11.150 · 16 imóveis"><span class="bar-lbl">FLN-008-CAM</span><span class="bar-track"><span class="bar" style="width:42.9%"></span></span><span class="bar-val">−R$ 2.161<small>−16,2%</small></span></div><div class="bar-row" tabindex="0" title="REC-002-BOV: −R$ 2.102 por mês (−17,5%) · receita R$ 9.882 · 14 imóveis"><span class="bar-lbl">REC-002-BOV</span><span class="bar-track"><span class="bar" style="width:41.7%"></span></span><span class="bar-val">−R$ 2.102<small>−17,5%</small></span></div><div class="bar-row" tabindex="0" title="CBC-001-CUM: −R$ 2.099 por mês (−16,7%) · receita R$ 10.491 · 14 imóveis"><span class="bar-lbl">CBC-001-CUM</span><span class="bar-track"><span class="bar" style="width:41.7%"></span></span><span class="bar-val">−R$ 2.099<small>−16,7%</small></span></div><div class="bar-row" tabindex="0" title="POA-001-CEH: −R$ 1.731 por mês (−17,4%) · receita R$ 8.236 · 9 imóveis"><span class="bar-lbl">POA-001-CEH</span><span class="bar-track"><span class="bar" style="width:34.4%"></span></span><span class="bar-val">−R$ 1.731<small>−17,4%</small></span></div><div class="bar-row" tabindex="0" title="PBL-002-PRQ: −R$ 1.502 por mês (−8,8%) · receita R$ 15.587 · 18 imóveis"><span class="bar-lbl">PBL-002-PRQ</span><span class="bar-track"><span class="bar" style="width:29.8%"></span></span><span class="bar-val">−R$ 1.502<small>−8,8%</small></span></div></div>
+  <p class="note">Redução estimada da receita de limpeza repassada por mês. O percentual é sobre a receita que a franquia teria com a taxa antiga.</p>
+</section>
+
+<section>
+  <h2>O que os repasses já mostram</h2>
+  <div class="cmp">
+    <div><span class="k note">Imóveis com taxa reduzida (238)</span><b>−5,3%</b><span class="note">receita por limpeza: R$ 215,82 (jun–ago) → R$ 204,32 (out–nov). Taxa no cadastro: −16,3%.</span></div>
+    <div><span class="k note">Imóveis sem troca de taxa (42)</span><b>−1,0%</b><span class="note">receita por limpeza: R$ 201,73 → R$ 199,67. Grupo de controle.</span></div>
+  </div>
+  <p class="note">A queda menor que a esperada é compatível com reservas feitas antes da troca, que mantêm a taxa antiga. Essa explicação não foi medida.</p>
+</section>
+
+<section>
+  <h2>Todas as franquias</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Franquia</th><th class="n">Imóveis</th><th class="n">Caíram/subiram</th><th class="n">Receita/mês</th><th class="n">Impacto/mês</th><th class="n">%</th></tr></thead>
+    <tbody><tr><td><b>FLN-002-PAN</b><span class="sub">Pedro Henrique da Rosa Siqueira Do Erre Abreu</span></td><td class="n">16</td><td class="n">15/0</td><td class="n">R$ 19.612</td><td class="n neg">−R$ 5.036</td><td class="n">−20,4%</td></tr><tr><td><b>BCB-004-CEN</b><span class="sub">Jaciane Melo Graciliano</span></td><td class="n">19</td><td class="n">16/1</td><td class="n">R$ 24.021</td><td class="n neg">−R$ 4.829</td><td class="n">−16,7%</td></tr><tr><td><b>BCB-005-CEN</b><span class="sub">Reinaldo Jorge Fernandes</span></td><td class="n">16</td><td class="n">15/0</td><td class="n">R$ 21.497</td><td class="n neg">−R$ 2.557</td><td class="n">−10,6%</td></tr><tr><td><b>CGH-003-MOM</b><span class="sub">José Fernando de Campos</span></td><td class="n">18</td><td class="n">15/1</td><td class="n">R$ 20.394</td><td class="n neg">−R$ 2.428</td><td class="n">−10,6%</td></tr><tr><td><b>FLN-006-CAM</b><span class="sub">Laura Vitoria da Rosa de Almeida</span></td><td class="n">17</td><td class="n">14/0</td><td class="n">R$ 11.562</td><td class="n neg">−R$ 2.303</td><td class="n">−16,6%</td></tr><tr><td><b>FLN-008-CAM</b><span class="sub">Celia Sales Lima</span></td><td class="n">16</td><td class="n">13/0</td><td class="n">R$ 11.150</td><td class="n neg">−R$ 2.161</td><td class="n">−16,2%</td></tr><tr><td><b>REC-002-BOV</b><span class="sub">Débora Renata Gomes Soares</span></td><td class="n">14</td><td class="n">12/0</td><td class="n">R$ 9.882</td><td class="n neg">−R$ 2.102</td><td class="n">−17,5%</td></tr><tr><td><b>CBC-001-CUM</b><span class="sub">Andre Luiz Juliao Maciel</span></td><td class="n">14</td><td class="n">14/0</td><td class="n">R$ 10.491</td><td class="n neg">−R$ 2.099</td><td class="n">−16,7%</td></tr><tr><td><b>POA-001-CEH</b><span class="sub">Cassiana Outeiro Silva de Souza</span></td><td class="n">9</td><td class="n">8/0</td><td class="n">R$ 8.236</td><td class="n neg">−R$ 1.731</td><td class="n">−17,4%</td></tr><tr><td><b>PBL-002-PRQ</b><span class="sub">Andrea Mara dos Santos Podlasinski</span></td><td class="n">18</td><td class="n">14/1</td><td class="n">R$ 15.587</td><td class="n neg">−R$ 1.502</td><td class="n">−8,8%</td></tr><tr><td><b>SSA-009-BRR</b><span class="sub">Clara dos Santos Soares de Souza</span></td><td class="n">9</td><td class="n">9/0</td><td class="n">R$ 6.367</td><td class="n neg">−R$ 1.464</td><td class="n">−18,7%</td></tr><tr><td><b>SSA-002-ITP</b><span class="sub">Eduardo José Pereira Santos</span></td><td class="n">19</td><td class="n">17/0</td><td class="n">R$ 11.054</td><td class="n neg">−R$ 1.448</td><td class="n">−11,6%</td></tr><tr><td><b>FLN-004-LAG</b><span class="sub">Stefanie Maria Castro</span></td><td class="n">16</td><td class="n">10/0</td><td class="n">R$ 12.285</td><td class="n neg">−R$ 1.214</td><td class="n">−9,0%</td></tr><tr><td><b>CPQ-001-CEN</b><span class="sub">Janaína Larissa de Castro Silva</span></td><td class="n">7</td><td class="n">6/0</td><td class="n">R$ 8.734</td><td class="n neg">−R$ 1.187</td><td class="n">−12,0%</td></tr><tr><td><b>CGH-002-PIN</b><span class="sub">Mariana Paola Monteiro Ferrari</span></td><td class="n">7</td><td class="n">6/1</td><td class="n">R$ 5.473</td><td class="n neg">−R$ 1.062</td><td class="n">−16,3%</td></tr><tr><td><b>SSA-010-BRR</b><span class="sub">William da Silva Santos</span></td><td class="n">9</td><td class="n">9/0</td><td class="n">R$ 7.574</td><td class="n neg">−R$ 1.034</td><td class="n">−12,0%</td></tr><tr><td><b>CGH-001-VMR</b><span class="sub">Vinicius Vieira dos Reis</span></td><td class="n">18</td><td class="n">13/2</td><td class="n">R$ 16.004</td><td class="n neg">−R$ 1.006</td><td class="n">−5,9%</td></tr><tr><td><b>SSA-001-OND</b><span class="sub">Izana Serra Lima</span></td><td class="n">11</td><td class="n">8/0</td><td class="n">R$ 8.024</td><td class="n neg">−R$ 906</td><td class="n">−10,1%</td></tr><tr><td><b>FLN-001-CON</b><span class="sub">Thiago Reis</span></td><td class="n">11</td><td class="n">8/0</td><td class="n">R$ 8.027</td><td class="n neg">−R$ 797</td><td class="n">−9,0%</td></tr><tr><td><b>PIR-001-CEN</b><span class="sub">Daniel de Paiva e Sales</span></td><td class="n">13</td><td class="n">8/0</td><td class="n">R$ 8.713</td><td class="n neg">−R$ 795</td><td class="n">−8,4%</td></tr><tr><td><b>CNF-001-CEN</b><span class="sub">Bernardo Lana Costa</span></td><td class="n">7</td><td class="n">6/0</td><td class="n">R$ 6.438</td><td class="n neg">−R$ 760</td><td class="n">−10,6%</td></tr><tr><td><b>CGR-001-CEN</b><span class="sub">Rogério Gomes Corsino</span></td><td class="n">5</td><td class="n">4/0</td><td class="n">R$ 4.678</td><td class="n neg">−R$ 497</td><td class="n">−9,6%</td></tr><tr><td><b>BLU-001-VEL</b><span class="sub">Leonardo Fernandes</span></td><td class="n">10</td><td class="n">7/0</td><td class="n">R$ 7.566</td><td class="n neg">−R$ 461</td><td class="n">−5,7%</td></tr><tr><td><b>SSA-003-PIT</b><span class="sub">Emily Sena da Silva</span></td><td class="n">6</td><td class="n">5/0</td><td class="n">R$ 4.440</td><td class="n neg">−R$ 417</td><td class="n">−8,6%</td></tr><tr><td><b>FLN-001-CAC</b><span class="sub">Denilson da Silva Caldato</span></td><td class="n">8</td><td class="n">5/1</td><td class="n">R$ 3.545</td><td class="n neg">−R$ 384</td><td class="n">−9,8%</td></tr><tr><td><b>FLN-003-CAN</b><span class="sub">Evelyn Gabriela dos Santos</span></td><td class="n">3</td><td class="n">2/0</td><td class="n">R$ 3.135</td><td class="n neg">−R$ 376</td><td class="n">−10,7%</td></tr><tr><td><b>ANP-001-CEN</b><span class="sub">Agatha de Assis Souza Gloria</span></td><td class="n">19</td><td class="n">4/0</td><td class="n">R$ 11.725</td><td class="n neg">−R$ 360</td><td class="n">−3,0%</td></tr><tr><td><b>SSA-003-ITP</b><span class="sub">Reinan dos Santos Teles</span></td><td class="n">8</td><td class="n">2/0</td><td class="n">R$ 4.572</td><td class="n neg">−R$ 344</td><td class="n">−7,0%</td></tr><tr><td><b>CDJ-002-ADC</b><span class="sub">Carlos Eduardo Inácio Diniz</span></td><td class="n">18</td><td class="n">3/0</td><td class="n">R$ 11.312</td><td class="n neg">−R$ 289</td><td class="n">−2,5%</td></tr><tr><td><b>POA-001-IND</b><span class="sub">Matheus Lemos de Armada</span></td><td class="n">5</td><td class="n">3/0</td><td class="n">R$ 2.215</td><td class="n neg">−R$ 261</td><td class="n">−10,5%</td></tr><tr><td><b>ITJ-005-CEN</b><span class="sub">Adriano Vidal</span></td><td class="n">14</td><td class="n">3/2</td><td class="n">R$ 5.207</td><td class="n neg">−R$ 200</td><td class="n">−3,7%</td></tr><tr><td><b>GIG-001-COP</b><span class="sub">Jorge de Figueiredo Sampaio Filho</span></td><td class="n">10</td><td class="n">4/1</td><td class="n">R$ 3.473</td><td class="n neg">−R$ 170</td><td class="n">−4,7%</td></tr><tr><td><b>FLN-002-ING</b><span class="sub">Driely Lohanne Constantino</span></td><td class="n">8</td><td class="n">2/0</td><td class="n">R$ 1.709</td><td class="n neg">−R$ 142</td><td class="n">−7,7%</td></tr><tr><td><b>FLN-006-CAN</b><span class="sub">Deivid Soares dos Santos</span></td><td class="n">2</td><td class="n">1/0</td><td class="n">R$ 1.826</td><td class="n neg">−R$ 142</td><td class="n">−7,2%</td></tr><tr><td><b>BPS-006-CEN</b><span class="sub">Maria Mendonça Felizola</span></td><td class="n">2</td><td class="n">2/0</td><td class="n">R$ 430</td><td class="n neg">−R$ 104</td><td class="n">−19,5%</td></tr><tr><td><b>SSA-004-ITP</b><span class="sub">André Santos</span></td><td class="n">3</td><td class="n">2/0</td><td class="n">R$ 1.964</td><td class="n neg">−R$ 87</td><td class="n">−4,3%</td></tr><tr><td><b>POA-003-BOF</b><span class="sub">Adriana Bozeti</span></td><td class="n">3</td><td class="n">3/0</td><td class="n">R$ 1.726</td><td class="n neg">−R$ 81</td><td class="n">−4,5%</td></tr><tr><td><b>GPB-003-PDO</b><span class="sub">Lucas Abel da Silveira</span></td><td class="n">8</td><td class="n">2/0</td><td class="n">R$ 1.758</td><td class="n neg">−R$ 49</td><td class="n">−2,7%</td></tr><tr><td><b>CHA-001-CTR</b><span class="sub">Ivan Carlos Breitenbach</span></td><td class="n">2</td><td class="n">1/0</td><td class="n">R$ 625</td><td class="n neg">−R$ 49</td><td class="n">−7,3%</td></tr><tr><td><b>GPB-002-PDO</b><span class="sub">Diego Rafael Padilha dos Santos</span></td><td class="n">18</td><td class="n">6/4</td><td class="n">R$ 10.330</td><td class="n neg">−R$ 46</td><td class="n">−0,4%</td></tr><tr><td><b>GIG-001-CEN</b><span class="sub">Felipe Neves Abreu de Paulo</span></td><td class="n">6</td><td class="n">0/0</td><td class="n">R$ 558</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>FLN-004-CEN</b><span class="sub">Eduardo da Fonseca Geri</span></td><td class="n">8</td><td class="n">0/0</td><td class="n">R$ 1.998</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>UDR-001-ADR</b><span class="sub">Isadora Corrêa de Oliveira</span></td><td class="n">12</td><td class="n">0/0</td><td class="n">R$ 8.362</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>GIG-001-IPA</b><span class="sub">Adriana Carla Coutinho Pestana</span></td><td class="n">1</td><td class="n">0/0</td><td class="n">R$ 1.306</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>JAG-001-CEN</b><span class="sub">Daniela Lopes Nasario</span></td><td class="n">7</td><td class="n">0/0</td><td class="n">R$ 3.301</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>GPB-005-PDO</b><span class="sub">Mariana de Godoy Umpierre</span></td><td class="n">13</td><td class="n">0/0</td><td class="n">R$ 3.241</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>SP-GRU-017</b><span class="sub">Denise de Oliveira Navarro</span></td><td class="n">2</td><td class="n">0/0</td><td class="n">R$ 45</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>GRU-001-REP</b><span class="sub">Lucas Ferreira Silva</span></td><td class="n">1</td><td class="n">0/0</td><td class="n">R$ 242</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>ILH-002-PON</b><span class="sub">Fernanda Oliveira Garcia Sampaio</span></td><td class="n">1</td><td class="n">0/0</td><td class="n">R$ 335</td><td class="n ">R$ 0</td><td class="n">0,0%</td></tr><tr><td><b>BPS-003-TRC</b><span class="sub">Renê Nunes dos Santos</span></td><td class="n">2</td><td class="n">0/0</td><td class="n">R$ 0</td><td class="n ">R$ 0</td><td class="n">—</td></tr><tr><td><b>BOM-004-BBS</b><span class="sub">Anderson Boeira Floriano</span></td><td class="n">11</td><td class="n">1/2</td><td class="n">R$ 5.465</td><td class="n ">R$ 6</td><td class="n">+0,1%</td></tr><tr><td><b>GPB-004-PDO</b><span class="sub">Matheus Medeiros do Amaral</span></td><td class="n">4</td><td class="n">0/1</td><td class="n">R$ 1.430</td><td class="n ">R$ 45</td><td class="n">+3,3%</td></tr><tr><td><b>BVE-002-CEN</b><span class="sub">Sérgio Ricardo Cunha</span></td><td class="n">12</td><td class="n">1/3</td><td class="n">R$ 5.349</td><td class="n ">R$ 98</td><td class="n">+1,9%</td></tr></tbody>
+    <tfoot><tr><td>Total (53 franquias)</td><td class="n">516</td><td class="n">299/20</td><td class="n">R$ 364.992</td><td class="n">−R$ 42.732</td><td class="n">−10,5%</td></tr></tfoot>
+  </table></div>
+</section>
+
+<section>
+  <h2>Como foi calculado</h2>
+  <ul class="met">
+    <li><b>Escopo:</b> códigos de franquia com menos de 20 imóveis ativos na Calculadora de Taxa de Limpeza (53 de 132 franquias).</li>
+    <li><b>Receita de limpeza:</b> Sapron, repasses de taxa de limpeza às franquias por reserva, média de set–nov/2026 pela data de competência.</li>
+    <li><b>Taxa antiga:</b> Sapron, histórico de cadastro, último valor antes de 14/09/2026 (primeira revisão pela calculadora). <b>Taxa atual e da calculadora:</b> app da calculadora.</li>
+    <li><b>Impacto:</b> limpezas por mês × (taxa atual − taxa antiga) × parcela da taxa que chega ao repasse (mediana de 82%, depois da comissão dos canais).</li>
+    <li><b>Limites:</b> imóveis sem taxa antes de 14/09 entram com impacto zero. Um franqueado com mais de um código pode somar mais de 20 imóveis. O volume de set–nov inclui a alta de novembro; em meses fracos o valor em reais é menor.</li>
+  </ul>
+</section>
+<footer>Elaborado por Backoffice de Franquias (Adm/Fin) em 02/12/2026 · Fontes: Sapron e Calculadora de Taxa de Limpeza.</footer>
+</main>
+</body>
+</html>
