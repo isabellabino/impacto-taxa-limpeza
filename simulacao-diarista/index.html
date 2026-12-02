@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Simulação diarista × CLT</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+*,*::before,*::after{box-sizing:border-box} body{margin:0}
+/* Relatório executivo em coluna única: conclusão, números-chave, gráfico, tabela, método. Paleta azul Seazone. */
+:root {
+  --bg:#ffffff; --surface:#f5f7fa; --surface2:#ebf3fa; --line:#dce2e8;
+  --ink:#1e1e1e; --muted:#5f6b77; --brand:#0e4e78; --brand2:#1982c4; --neg:#b0392b; --onbrand:#ffffff;
+  --font: "Inter", Arial, "Helvetica Neue", sans-serif; color-scheme:light;
+}
+body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.55; }
+.wrap { max-width:960px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:0 48px; }
+header.capa { background:var(--brand); color:var(--onbrand); }
+header.capa .wrap { padding-block:32px 28px; display:grid; gap:6px; }
+.eyebrow { font-size:12px; letter-spacing:.08em; text-transform:uppercase; opacity:.85; font-weight:600; }
+h1 { font-size:clamp(24px,4vw,32px); line-height:1.2; margin:0; text-wrap:balance; font-weight:700; }
+.capa p { margin:0; opacity:.9; max-width:62ch; }
+h2 { font-size:19px; margin:0; color:var(--brand2); font-weight:700; text-wrap:balance; }
+section { display:grid; gap:14px; margin-top:36px; }
+.kpis { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:24px; }
+.kpi { background:var(--surface); border-top:3px solid var(--brand2); padding:14px 16px; display:grid; gap:4px; align-content:start; }
+.kpi.dest { border-top-color:var(--neg); }
+.kpi .k { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; font-weight:600; }
+.kpi .v { font-size:24px; font-weight:700; font-variant-numeric:tabular-nums; line-height:1.2; }
+.kpi .d { font-size:13px; color:var(--muted); }
+.concl { background:var(--surface2); padding:18px 20px; display:grid; gap:10px; }
+.concl ol { margin:0; padding-left:20px; display:grid; gap:8px; max-width:75ch; }
+.bars { display:grid; gap:8px; }
+.bar-row { display:grid; grid-template-columns:170px minmax(0,1fr) 150px; gap:12px; align-items:center; font-variant-numeric:tabular-nums; font-size:14px; border-radius:4px; }
+.bar-row:hover, .bar-row:focus-visible { background:var(--surface); outline:none; }
+.bar-lbl { font-weight:600; }
+.bar-track { height:16px; display:flex; }
+.bar { background:var(--brand2); height:100%; border-radius:0 4px 4px 0; }
+.bar-val { text-align:right; font-weight:600; }
+.bar-val small { color:var(--muted); font-weight:500; margin-left:8px; }
+.note { font-size:13px; color:var(--muted); max-width:75ch; margin:0; }
+.cmp { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.cmp div { background:var(--surface); padding:14px 16px; display:grid; gap:2px; }
+.cmp b { font-size:22px; font-variant-numeric:tabular-nums; }
+.tbl { overflow-x:auto; border:1px solid var(--line); }
+table { border-collapse:collapse; width:100%; font-size:14px; min-width:860px; }
+th { background:var(--brand); color:var(--onbrand); text-align:left; font-weight:600; padding:8px 10px; font-size:13px; position:sticky; top:0; }
+td { padding:7px 10px; border-top:1px solid var(--line); vertical-align:top; }
+tr:nth-child(even) td { background:var(--surface); }
+td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+td.neg { color:var(--neg); font-weight:600; }
+.sub { display:block; font-size:12px; color:var(--muted); }
+tfoot td { font-weight:700; border-top:2px solid var(--brand2); background:var(--surface2) !important; }
+section.painel { margin-top:24px; background:var(--surface); padding:18px 20px; gap:12px; }
+.sel { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; }
+.sel label { font-weight:700; color:var(--brand2); }
+.sel select { font:inherit; font-size:16px; padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--ink); min-width:0; max-width:100%; flex:1 1 280px; }
+.sel select:focus-visible { outline:2px solid var(--brand2); outline-offset:1px; }
+.frase { margin:0; font-size:17px; line-height:1.5; max-width:70ch; }
+.frase b { color:var(--ink); }
+.ctx { margin:0; color:var(--muted); font-size:14px; }
+.cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.card { background:var(--bg); border:1px solid var(--line); padding:16px; display:grid; gap:6px; align-content:start; }
+.card h3 { margin:0 0 4px; font-size:15px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+.lin { display:flex; justify-content:space-between; gap:12px; align-items:baseline; font-variant-numeric:tabular-nums; }
+.lin b { font-size:20px; }
+.lin.dif { border-top:1px solid var(--line); padding-top:8px; margin-top:4px; }
+.lin.dif b { color:var(--neg); }
+.lin.dif b.zero { color:var(--ink); }
+.bar2 { height:10px; background:var(--surface); }
+.bar2 span { display:block; height:100%; border-radius:0 4px 4px 0; }
+.b1 { background:var(--brand); } .b2 { background:var(--brand2); }
+@media (max-width:640px) { .cards { grid-template-columns:1fr; } }
+ul.met { margin:0; padding-left:20px; display:grid; gap:6px; max-width:80ch; font-size:14px; }
+footer { margin-top:36px; font-size:12px; color:var(--muted); border-top:1px solid var(--line); padding-top:12px; }
+@media (max-width:720px) { .kpis { grid-template-columns:repeat(2,minmax(0,1fr)); } .bar-row { grid-template-columns:120px minmax(0,1fr) 112px; font-size:13px; } .bar-val small { display:block; margin:0; } }
+@media (max-width:420px) { .cmp { grid-template-columns:1fr; } }
+
+.q { background:var(--surface2); padding:16px 20px; margin-top:24px; display:grid; gap:6px; }
+.q p { margin:0; max-width:75ch; }
+.q .k { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; }
+.tbl.pequena table { min-width:480px; }
+</style>
+</head>
+<body>
+<header class="capa"><div class="wrap">
+  <span class="eyebrow">Seazone · Backoffice de Franquias · Adm/Fin</span>
+  <h1>Simulação: diarista no lugar do CLT na régua de limpeza</h1>
+  <p>Franquias com menos de 20 imóveis ativos · base de 02/12/2026 · Elaborado por Isabella Bino</p>
+</div></header>
+<main class="wrap">
+<div class="q">
+  <span class="k">Pergunta</span>
+  <p>Se, nas franquias com menos de 20 imóveis, a régua usasse o custo de uma <b>diarista</b> (R$ 250 por dia, ajustado por região, dividido pelos imóveis que ela limpa no dia) no lugar do custo de uma funcionária <b>CLT</b>, quanto da redução de taxas desta semana teria sido evitada? Simulação apenas: nenhuma taxa foi alterada.</p>
+</div>
+
+<div class="kpis">
+  <div class="kpi"><span class="k">Imóveis com taxa reduzida</span><span class="v">432 → 122</span><span class="d">régua CLT → régua diarista, de 516</span></div>
+  <div class="kpi"><span class="k">Perda mensal com CLT</span><span class="v">−R$ 33.682</span><span class="d">receita de limpeza, 48 franquias</span></div>
+  <div class="kpi"><span class="k">Perda mensal com diarista</span><span class="v">−R$ 3.868</span><span class="d">receita de limpeza, 31 franquias</span></div>
+  <div class="kpi"><span class="k">Diferença por mês</span><span class="v">R$ 29.814</span><span class="d">a menos de perda com diarista</span></div>
+</div>
+
+<section class="concl">
+  <h2>Conclusões</h2>
+  <ol>
+    <li>Há espaço para flexibilizar. Com a lógica da diarista, a redução de taxas nessas franquias cairia de <b>−R$ 33.682</b> para <b>−R$ 3.868</b> por mês na receita de limpeza: <b>R$ 29.814 por mês</b> a menos de perda.</li>
+    <li>Dos 516 imóveis, 432 tiveram a taxa reduzida pela régua CLT; com diarista seriam 122. Nos imóveis em que a régua muda, a taxa fica em mediana R$ 25 maior por limpeza.</li>
+    <li>A diferença cresce com o tamanho do imóvel: R$ 5 a mais de mão de obra no studio, R$ 25 no 1 quarto e R$ 40 a R$ 80 do 2 ao 4 quartos (valores de SC). Em 74 imóveis o teto do perfil limita o ganho.</li>
+  </ol>
+</section>
+
+<section class="painel" aria-live="polite">
+  <div class="sel">
+    <label for="franquia">Franquia</label>
+    <select id="franquia"><option value="">Todas as 53 franquias</option></select>
+  </div>
+  <p class="ctx" id="ctx"></p>
+  <p class="frase" id="frase"></p>
+  <div class="cards">
+    <div class="card"><h3>Régua CLT (como está)</h3>
+      <div class="lin"><span>Imóveis com taxa reduzida</span><b id="rc"></b></div>
+      <div class="lin dif"><span>Perda por mês</span><b id="pc"></b></div>
+    </div>
+    <div class="card"><h3>Régua diarista (simulação)</h3>
+      <div class="lin"><span>Imóveis com taxa reduzida</span><b id="ri"></b></div>
+      <div class="lin dif"><span>Perda por mês</span><b id="pi"></b></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>Premissa de mão de obra por limpeza (SC)</h2>
+  <div class="tbl pequena"><table>
+    <thead><tr><th>Tipo</th><th class="n">Limpezas por dia</th><th class="n">CLT (régua hoje)</th><th class="n">Diarista R$ 250/dia</th><th class="n">Diferença</th></tr></thead>
+    <tbody><tr><td>Studio</td><td class="n">4</td><td class="n">R$ 60</td><td class="n">R$ 65</td><td class="n">+R$ 5</td></tr><tr><td>1 quarto</td><td class="n">3</td><td class="n">R$ 60</td><td class="n">R$ 85</td><td class="n">+R$ 25</td></tr><tr><td>2 quartos</td><td class="n">2</td><td class="n">R$ 85</td><td class="n">R$ 125</td><td class="n">+R$ 40</td></tr><tr><td>3 quartos</td><td class="n">1,75</td><td class="n">R$ 95</td><td class="n">R$ 145</td><td class="n">+R$ 50</td></tr><tr><td>4 quartos</td><td class="n">1,15</td><td class="n">R$ 140</td><td class="n">R$ 220</td><td class="n">+R$ 80</td></tr><tr><td>5+ quartos</td><td class="n">1</td><td class="n">R$ 160</td><td class="n">R$ 250</td><td class="n">+R$ 90</td></tr></tbody>
+  </table></div>
+  <p class="note">Nos outros estados, os dois valores são multiplicados pelo índice regional da calculadora (SP 1,25, RJ 1,15, BA 0,88, PE 0,80 etc.). Diarista: R$ 250 × índice ÷ limpezas por dia, arredondado para cima ao múltiplo de R$ 5, sem passagem nem bônus. Produtividade do áudio da Iara (studio 4, 2 quartos 2) e, nos tipos que ela não citou, a da calculadora.</p>
+</section>
+
+<section>
+  <h2>Todas as franquias</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Franqueado</th><th class="n">Imóveis</th><th class="n">Reduzidos CLT</th><th class="n">Reduzidos diarista</th><th class="n">Perda/mês CLT</th><th class="n">Perda/mês diarista</th><th class="n">Diferença</th></tr></thead>
+    <tbody><tr><td><b>Pedro Henrique da Rosa Siqueira Do Erre Abreu</b><span class="sub">FLN-002-PAN</span></td><td class="n">16</td><td class="n">16</td><td class="n">10</td><td class="n neg">−R$ 3.049</td><td class="n neg">−R$ 477</td><td class="n">R$ 2.572</td></tr><tr><td><b>Jaciane Melo Graciliano</b><span class="sub">BCB-004-CEN</span></td><td class="n">19</td><td class="n">17</td><td class="n">4</td><td class="n neg">−R$ 1.937</td><td class="n neg">−R$ 129</td><td class="n">R$ 1.808</td></tr><tr><td><b>Andre Luiz Juliao Maciel</b><span class="sub">CBC-001-CUM</span></td><td class="n">14</td><td class="n">14</td><td class="n">11</td><td class="n neg">−R$ 1.823</td><td class="n neg">−R$ 578</td><td class="n">R$ 1.244</td></tr><tr><td><b>Laura Vitoria da Rosa de Almeida</b><span class="sub">FLN-006-CAM</span></td><td class="n">17</td><td class="n">16</td><td class="n">7</td><td class="n neg">−R$ 1.689</td><td class="n neg">−R$ 296</td><td class="n">R$ 1.393</td></tr><tr><td><b>Andrea Mara dos Santos Podlasinski</b><span class="sub">PBL-002-PRQ</span></td><td class="n">18</td><td class="n">16</td><td class="n">1</td><td class="n neg">−R$ 1.625</td><td class="n neg">−R$ 39</td><td class="n">R$ 1.586</td></tr><tr><td><b>Celia Sales Lima</b><span class="sub">FLN-008-CAM</span></td><td class="n">16</td><td class="n">16</td><td class="n">6</td><td class="n neg">−R$ 1.535</td><td class="n neg">−R$ 184</td><td class="n">R$ 1.350</td></tr><tr><td><b>Stefanie Maria Castro</b><span class="sub">FLN-004-LAG</span></td><td class="n">16</td><td class="n">15</td><td class="n">2</td><td class="n neg">−R$ 1.324</td><td class="n neg">−R$ 89</td><td class="n">R$ 1.235</td></tr><tr><td><b>Daniel de Paiva e Sales</b><span class="sub">PIR-001-CEN</span></td><td class="n">13</td><td class="n">13</td><td class="n">8</td><td class="n neg">−R$ 1.288</td><td class="n neg">−R$ 395</td><td class="n">R$ 893</td></tr><tr><td><b>Janaína Larissa de Castro Silva</b><span class="sub">CPQ-001-CEN</span></td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n neg">−R$ 1.236</td><td class="n ">R$ 0</td><td class="n">R$ 1.236</td></tr><tr><td><b>José Fernando de Campos</b><span class="sub">CGH-003-MOM</span></td><td class="n">18</td><td class="n">16</td><td class="n">1</td><td class="n neg">−R$ 1.168</td><td class="n neg">−R$ 53</td><td class="n">R$ 1.115</td></tr><tr><td><b>Débora Renata Gomes Soares</b><span class="sub">REC-002-BOV</span></td><td class="n">14</td><td class="n">14</td><td class="n">3</td><td class="n neg">−R$ 1.163</td><td class="n neg">−R$ 90</td><td class="n">R$ 1.073</td></tr><tr><td><b>William da Silva Santos</b><span class="sub">SSA-010-BRR</span></td><td class="n">9</td><td class="n">9</td><td class="n">9</td><td class="n neg">−R$ 1.034</td><td class="n neg">−R$ 216</td><td class="n">R$ 818</td></tr><tr><td><b>Thiago Reis</b><span class="sub">FLN-001-CON</span></td><td class="n">11</td><td class="n">11</td><td class="n">5</td><td class="n neg">−R$ 982</td><td class="n neg">−R$ 75</td><td class="n">R$ 907</td></tr><tr><td><b>Izana Serra Lima</b><span class="sub">SSA-001-OND</span></td><td class="n">11</td><td class="n">11</td><td class="n">6</td><td class="n neg">−R$ 940</td><td class="n neg">−R$ 183</td><td class="n">R$ 758</td></tr><tr><td><b>Vinicius Vieira dos Reis</b><span class="sub">CGH-001-VMR</span></td><td class="n">18</td><td class="n">17</td><td class="n">3</td><td class="n neg">−R$ 890</td><td class="n neg">−R$ 166</td><td class="n">R$ 725</td></tr><tr><td><b>Cassiana Outeiro Silva de Souza</b><span class="sub">POA-001-CEH</span></td><td class="n">9</td><td class="n">8</td><td class="n">6</td><td class="n neg">−R$ 823</td><td class="n neg">−R$ 175</td><td class="n">R$ 648</td></tr><tr><td><b>Eduardo José Pereira Santos</b><span class="sub">SSA-002-ITP</span></td><td class="n">19</td><td class="n">19</td><td class="n">2</td><td class="n neg">−R$ 807</td><td class="n ">R$ 0</td><td class="n">R$ 807</td></tr><tr><td><b>Reinaldo Jorge Fernandes</b><span class="sub">BCB-005-CEN</span></td><td class="n">16</td><td class="n">10</td><td class="n">0</td><td class="n neg">−R$ 775</td><td class="n ">R$ 0</td><td class="n">R$ 775</td></tr><tr><td><b>Bernardo Lana Costa</b><span class="sub">CNF-001-CEN</span></td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n neg">−R$ 769</td><td class="n ">R$ 0</td><td class="n">R$ 769</td></tr><tr><td><b>Leonardo Fernandes</b><span class="sub">BLU-001-VEL</span></td><td class="n">10</td><td class="n">9</td><td class="n">1</td><td class="n neg">−R$ 613</td><td class="n neg">−R$ 158</td><td class="n">R$ 455</td></tr><tr><td><b>Adriano Vidal</b><span class="sub">ITJ-005-CEN</span></td><td class="n">14</td><td class="n">14</td><td class="n">1</td><td class="n neg">−R$ 605</td><td class="n neg">−R$ 8</td><td class="n">R$ 597</td></tr><tr><td><b>Diego Rafael Padilha dos Santos</b><span class="sub">GPB-002-PDO</span></td><td class="n">18</td><td class="n">12</td><td class="n">0</td><td class="n neg">−R$ 587</td><td class="n ">R$ 0</td><td class="n">R$ 587</td></tr><tr><td><b>Rogério Gomes Corsino</b><span class="sub">CGR-001-CEN</span></td><td class="n">5</td><td class="n">5</td><td class="n">4</td><td class="n neg">−R$ 552</td><td class="n neg">−R$ 82</td><td class="n">R$ 470</td></tr><tr><td><b>Agatha de Assis Souza Gloria</b><span class="sub">ANP-001-CEN</span></td><td class="n">19</td><td class="n">6</td><td class="n">0</td><td class="n neg">−R$ 520</td><td class="n ">R$ 0</td><td class="n">R$ 520</td></tr><tr><td><b>Denilson da Silva Caldato</b><span class="sub">FLN-001-CAC</span></td><td class="n">8</td><td class="n">8</td><td class="n">4</td><td class="n neg">−R$ 518</td><td class="n neg">−R$ 35</td><td class="n">R$ 483</td></tr><tr><td><b>Jorge de Figueiredo Sampaio Filho</b><span class="sub">GIG-001-COP</span></td><td class="n">10</td><td class="n">10</td><td class="n">7</td><td class="n neg">−R$ 459</td><td class="n neg">−R$ 60</td><td class="n">R$ 399</td></tr><tr><td><b>Anderson Boeira Floriano</b><span class="sub">BOM-004-BBS</span></td><td class="n">11</td><td class="n">11</td><td class="n">0</td><td class="n neg">−R$ 393</td><td class="n ">R$ 0</td><td class="n">R$ 393</td></tr><tr><td><b>Evelyn Gabriela dos Santos</b><span class="sub">FLN-003-CAN</span></td><td class="n">3</td><td class="n">2</td><td class="n">1</td><td class="n neg">−R$ 391</td><td class="n neg">−R$ 63</td><td class="n">R$ 328</td></tr><tr><td><b>Sérgio Ricardo Cunha</b><span class="sub">BVE-002-CEN</span></td><td class="n">12</td><td class="n">11</td><td class="n">2</td><td class="n neg">−R$ 387</td><td class="n neg">−R$ 14</td><td class="n">R$ 373</td></tr><tr><td><b>Mariana de Godoy Umpierre</b><span class="sub">GPB-005-PDO</span></td><td class="n">13</td><td class="n">13</td><td class="n">0</td><td class="n neg">−R$ 378</td><td class="n ">R$ 0</td><td class="n">R$ 378</td></tr><tr><td><b>Clara dos Santos Soares de Souza</b><span class="sub">SSA-009-BRR</span></td><td class="n">9</td><td class="n">9</td><td class="n">0</td><td class="n neg">−R$ 375</td><td class="n ">R$ 0</td><td class="n">R$ 375</td></tr><tr><td><b>Mariana Paola Monteiro Ferrari</b><span class="sub">CGH-002-PIN</span></td><td class="n">7</td><td class="n">7</td><td class="n">0</td><td class="n neg">−R$ 354</td><td class="n ">R$ 0</td><td class="n">R$ 354</td></tr><tr><td><b>Emily Sena da Silva</b><span class="sub">SSA-003-PIT</span></td><td class="n">6</td><td class="n">6</td><td class="n">2</td><td class="n neg">−R$ 339</td><td class="n neg">−R$ 31</td><td class="n">R$ 308</td></tr><tr><td><b>Reinan dos Santos Teles</b><span class="sub">SSA-003-ITP</span></td><td class="n">8</td><td class="n">6</td><td class="n">0</td><td class="n neg">−R$ 328</td><td class="n ">R$ 0</td><td class="n">R$ 328</td></tr><tr><td><b>Carlos Eduardo Inácio Diniz</b><span class="sub">CDJ-002-ADC</span></td><td class="n">18</td><td class="n">4</td><td class="n">0</td><td class="n neg">−R$ 308</td><td class="n ">R$ 0</td><td class="n">R$ 308</td></tr><tr><td><b>Matheus Lemos de Armada</b><span class="sub">POA-001-IND</span></td><td class="n">5</td><td class="n">5</td><td class="n">2</td><td class="n neg">−R$ 291</td><td class="n neg">−R$ 52</td><td class="n">R$ 239</td></tr><tr><td><b>Eduardo da Fonseca Geri</b><span class="sub">FLN-004-CEN</span></td><td class="n">8</td><td class="n">7</td><td class="n">3</td><td class="n neg">−R$ 246</td><td class="n neg">−R$ 21</td><td class="n">R$ 225</td></tr><tr><td><b>Deivid Soares dos Santos</b><span class="sub">FLN-006-CAN</span></td><td class="n">2</td><td class="n">2</td><td class="n">0</td><td class="n neg">−R$ 221</td><td class="n ">R$ 0</td><td class="n">R$ 221</td></tr><tr><td><b>Adriana Bozeti</b><span class="sub">POA-003-BOF</span></td><td class="n">3</td><td class="n">3</td><td class="n">3</td><td class="n neg">−R$ 213</td><td class="n neg">−R$ 75</td><td class="n">R$ 137</td></tr><tr><td><b>Driely Lohanne Constantino</b><span class="sub">FLN-002-ING</span></td><td class="n">8</td><td class="n">8</td><td class="n">0</td><td class="n neg">−R$ 174</td><td class="n ">R$ 0</td><td class="n">R$ 174</td></tr><tr><td><b>André Santos</b><span class="sub">SSA-004-ITP</span></td><td class="n">3</td><td class="n">3</td><td class="n">0</td><td class="n neg">−R$ 121</td><td class="n ">R$ 0</td><td class="n">R$ 121</td></tr><tr><td><b>Maria Mendonça Felizola</b><span class="sub">BPS-006-CEN</span></td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n neg">−R$ 114</td><td class="n neg">−R$ 57</td><td class="n">R$ 56</td></tr><tr><td><b>Matheus Medeiros do Amaral</b><span class="sub">GPB-004-PDO</span></td><td class="n">4</td><td class="n">4</td><td class="n">0</td><td class="n neg">−R$ 82</td><td class="n ">R$ 0</td><td class="n">R$ 82</td></tr><tr><td><b>Felipe Neves Abreu de Paulo</b><span class="sub">GIG-001-CEN</span></td><td class="n">6</td><td class="n">4</td><td class="n">1</td><td class="n neg">−R$ 65</td><td class="n neg">−R$ 7</td><td class="n">R$ 59</td></tr><tr><td><b>Fernanda Oliveira Garcia Sampaio</b><span class="sub">ILH-002-PON</span></td><td class="n">1</td><td class="n">1</td><td class="n">1</td><td class="n neg">−R$ 61</td><td class="n neg">−R$ 25</td><td class="n">R$ 37</td></tr><tr><td><b>Lucas Abel da Silveira</b><span class="sub">GPB-003-PDO</span></td><td class="n">8</td><td class="n">2</td><td class="n">1</td><td class="n neg">−R$ 58</td><td class="n neg">−R$ 33</td><td class="n">R$ 25</td></tr><tr><td><b>Ivan Carlos Breitenbach</b><span class="sub">CHA-001-CTR</span></td><td class="n">2</td><td class="n">2</td><td class="n">1</td><td class="n neg">−R$ 55</td><td class="n neg">−R$ 3</td><td class="n">R$ 52</td></tr><tr><td><b>Lucas Ferreira Silva</b><span class="sub">GRU-001-REP</span></td><td class="n">1</td><td class="n">1</td><td class="n">0</td><td class="n neg">−R$ 16</td><td class="n ">R$ 0</td><td class="n">R$ 16</td></tr><tr><td><b>Adriana Carla Coutinho Pestana</b><span class="sub">GIG-001-IPA</span></td><td class="n">1</td><td class="n">0</td><td class="n">0</td><td class="n ">R$ 0</td><td class="n ">R$ 0</td><td class="n">R$ 0</td></tr><tr><td><b>Daniela Lopes Nasario</b><span class="sub">JAG-001-CEN</span></td><td class="n">7</td><td class="n">0</td><td class="n">0</td><td class="n ">R$ 0</td><td class="n ">R$ 0</td><td class="n">R$ 0</td></tr><tr><td><b>Denise de Oliveira Navarro</b><span class="sub">SP-GRU-017</span></td><td class="n">2</td><td class="n">1</td><td class="n">0</td><td class="n ">R$ 0</td><td class="n ">R$ 0</td><td class="n">R$ 0</td></tr><tr><td><b>Isadora Corrêa de Oliveira</b><span class="sub">UDR-001-ADR</span></td><td class="n">12</td><td class="n">0</td><td class="n">0</td><td class="n ">R$ 0</td><td class="n ">R$ 0</td><td class="n">R$ 0</td></tr><tr><td><b>Renê Nunes dos Santos</b><span class="sub">BPS-003-TRC</span></td><td class="n">2</td><td class="n">2</td><td class="n">2</td><td class="n ">R$ 0</td><td class="n ">R$ 0</td><td class="n">R$ 0</td></tr></tbody>
+    <tfoot><tr><td>Total (53 franquias)</td><td class="n">516</td><td class="n">432</td><td class="n">122</td><td class="n">−R$ 33.682</td><td class="n">−R$ 3.868</td><td class="n">R$ 29.814</td></tr></tfoot>
+  </table></div>
+</section>
+
+<section>
+  <h2>Como foi calculado</h2>
+  <ul class="met">
+    <li><b>Motor:</b> a mesma conta da Calculadora de Taxa de Limpeza em produção (custo ÷ (1 − 17,4% de comissão dos canais), arredondado para cima ao múltiplo de R$ 5, limitado ao teto do perfil, e nunca acima da taxa anterior). A conta foi conferida: reproduz a régua de produção nos 516 imóveis. Só a mão de obra foi trocada.</li>
+    <li><b>Ponto de partida:</b> a taxa de cada imóvel antes de 30/11/2026 (Sapron, histórico de cadastro), ou seja, antes da redução desta semana.</li>
+    <li><b>Perda por mês:</b> limpezas por mês (média set–nov/2026 dos repasses no Sapron) × (taxa da régua − taxa anterior) × parcela da taxa que chega ao repasse.</li>
+    <li><b>Fora da simulação:</b> 18 imóveis com exceção validada pela Operação, com valor fixo do prédio ou sem taxa anterior ficam iguais nos dois cenários.</li>
+    <li><b>Limites:</b> a diária de R$ 250 e a produtividade são as do exemplo do áudio da Iara, não um levantamento de mercado por região. O volume de set–nov inclui a alta de novembro.</li>
+  </ul>
+</section>
+<p class="note" style="margin-top:24px">Análise principal do impacto no repasse: <a href="../">Impacto da redução das taxas na receita</a>.</p>
+<script>
+const D = [{"id": "POA-003-BOF", "nome": "Adriana Bozeti", "im": 3, "rc": 3, "ri": 3, "pc": -212.57, "pi": -75.39}, {"id": "GIG-001-IPA", "nome": "Adriana Carla Coutinho Pestana", "im": 1, "rc": 0, "ri": 0, "pc": 0.0, "pi": 0.0}, {"id": "ITJ-005-CEN", "nome": "Adriano Vidal", "im": 14, "rc": 14, "ri": 1, "pc": -605.28, "pi": -8.23}, {"id": "ANP-001-CEN", "nome": "Agatha de Assis Souza Gloria", "im": 19, "rc": 6, "ri": 0, "pc": -519.6, "pi": 0.0}, {"id": "BOM-004-BBS", "nome": "Anderson Boeira Floriano", "im": 11, "rc": 11, "ri": 0, "pc": -392.72, "pi": 0.0}, {"id": "CBC-001-CUM", "nome": "Andre Luiz Juliao Maciel", "im": 14, "rc": 14, "ri": 11, "pc": -1822.75, "pi": -578.41}, {"id": "PBL-002-PRQ", "nome": "Andrea Mara dos Santos Podlasinski", "im": 18, "rc": 16, "ri": 1, "pc": -1624.62, "pi": -38.62}, {"id": "SSA-004-ITP", "nome": "André Santos", "im": 3, "rc": 3, "ri": 0, "pc": -121.39, "pi": 0.0}, {"id": "CNF-001-CEN", "nome": "Bernardo Lana Costa", "im": 7, "rc": 7, "ri": 0, "pc": -768.68, "pi": 0.0}, {"id": "CDJ-002-ADC", "nome": "Carlos Eduardo Inácio Diniz", "im": 18, "rc": 4, "ri": 0, "pc": -308.4, "pi": 0.0}, {"id": "POA-001-CEH", "nome": "Cassiana Outeiro Silva de Souza", "im": 9, "rc": 8, "ri": 6, "pc": -823.06, "pi": -175.05}, {"id": "FLN-008-CAM", "nome": "Celia Sales Lima", "im": 16, "rc": 16, "ri": 6, "pc": -1534.7, "pi": -184.27}, {"id": "SSA-009-BRR", "nome": "Clara dos Santos Soares de Souza", "im": 9, "rc": 9, "ri": 0, "pc": -375.46, "pi": 0.0}, {"id": "PIR-001-CEN", "nome": "Daniel de Paiva e Sales", "im": 13, "rc": 13, "ri": 8, "pc": -1288.02, "pi": -394.85}, {"id": "JAG-001-CEN", "nome": "Daniela Lopes Nasario", "im": 7, "rc": 0, "ri": 0, "pc": 0.0, "pi": 0.0}, {"id": "FLN-006-CAN", "nome": "Deivid Soares dos Santos", "im": 2, "rc": 2, "ri": 0, "pc": -221.32, "pi": 0.0}, {"id": "FLN-001-CAC", "nome": "Denilson da Silva Caldato", "im": 8, "rc": 8, "ri": 4, "pc": -517.85, "pi": -34.64}, {"id": "SP-GRU-017", "nome": "Denise de Oliveira Navarro", "im": 2, "rc": 1, "ri": 0, "pc": 0.0, "pi": 0.0}, {"id": "GPB-002-PDO", "nome": "Diego Rafael Padilha dos Santos", "im": 18, "rc": 12, "ri": 0, "pc": -587.43, "pi": 0.0}, {"id": "FLN-002-ING", "nome": "Driely Lohanne Constantino", "im": 8, "rc": 8, "ri": 0, "pc": -174.14, "pi": 0.0}, {"id": "REC-002-BOV", "nome": "Débora Renata Gomes Soares", "im": 14, "rc": 14, "ri": 3, "pc": -1163.34, "pi": -90.39}, {"id": "FLN-004-CEN", "nome": "Eduardo da Fonseca Geri", "im": 8, "rc": 7, "ri": 3, "pc": -245.77, "pi": -20.74}, {"id": "SSA-002-ITP", "nome": "Eduardo José Pereira Santos", "im": 19, "rc": 19, "ri": 2, "pc": -807.01, "pi": 0.0}, {"id": "SSA-003-PIT", "nome": "Emily Sena da Silva", "im": 6, "rc": 6, "ri": 2, "pc": -339.1, "pi": -31.4}, {"id": "FLN-003-CAN", "nome": "Evelyn Gabriela dos Santos", "im": 3, "rc": 2, "ri": 1, "pc": -390.6, "pi": -62.82}, {"id": "GIG-001-CEN", "nome": "Felipe Neves Abreu de Paulo", "im": 6, "rc": 4, "ri": 1, "pc": -65.44, "pi": -6.83}, {"id": "ILH-002-PON", "nome": "Fernanda Oliveira Garcia Sampaio", "im": 1, "rc": 1, "ri": 1, "pc": -61.35, "pi": -24.54}, {"id": "UDR-001-ADR", "nome": "Isadora Corrêa de Oliveira", "im": 12, "rc": 0, "ri": 0, "pc": 0.0, "pi": 0.0}, {"id": "CHA-001-CTR", "nome": "Ivan Carlos Breitenbach", "im": 2, "rc": 2, "ri": 1, "pc": -54.67, "pi": -2.79}, {"id": "SSA-001-OND", "nome": "Izana Serra Lima", "im": 11, "rc": 11, "ri": 6, "pc": -940.31, "pi": -182.72}, {"id": "BCB-004-CEN", "nome": "Jaciane Melo Graciliano", "im": 19, "rc": 17, "ri": 4, "pc": -1937.03, "pi": -128.73}, {"id": "CPQ-001-CEN", "nome": "Janaína Larissa de Castro Silva", "im": 7, "rc": 7, "ri": 0, "pc": -1236.02, "pi": 0.0}, {"id": "GIG-001-COP", "nome": "Jorge de Figueiredo Sampaio Filho", "im": 10, "rc": 10, "ri": 7, "pc": -459.36, "pi": -60.22}, {"id": "CGH-003-MOM", "nome": "José Fernando de Campos", "im": 18, "rc": 16, "ri": 1, "pc": -1167.78, "pi": -53.16}, {"id": "FLN-006-CAM", "nome": "Laura Vitoria da Rosa de Almeida", "im": 17, "rc": 16, "ri": 7, "pc": -1689.12, "pi": -296.25}, {"id": "BLU-001-VEL", "nome": "Leonardo Fernandes", "im": 10, "rc": 9, "ri": 1, "pc": -613.25, "pi": -158.08}, {"id": "GPB-003-PDO", "nome": "Lucas Abel da Silveira", "im": 8, "rc": 2, "ri": 1, "pc": -57.6, "pi": -32.92}, {"id": "GRU-001-REP", "nome": "Lucas Ferreira Silva", "im": 1, "rc": 1, "ri": 0, "pc": -16.48, "pi": 0.0}, {"id": "BPS-006-CEN", "nome": "Maria Mendonça Felizola", "im": 2, "rc": 2, "ri": 2, "pc": -113.53, "pi": -57.44}, {"id": "GPB-005-PDO", "nome": "Mariana de Godoy Umpierre", "im": 13, "rc": 13, "ri": 0, "pc": -377.81, "pi": 0.0}, {"id": "CGH-002-PIN", "nome": "Mariana Paola Monteiro Ferrari", "im": 7, "rc": 7, "ri": 0, "pc": -353.64, "pi": 0.0}, {"id": "POA-001-IND", "nome": "Matheus Lemos de Armada", "im": 5, "rc": 5, "ri": 2, "pc": -290.92, "pi": -51.87}, {"id": "GPB-004-PDO", "nome": "Matheus Medeiros do Amaral", "im": 4, "rc": 4, "ri": 0, "pc": -82.09, "pi": 0.0}, {"id": "FLN-002-PAN", "nome": "Pedro Henrique da Rosa Siqueira Do Erre Abreu", "im": 16, "rc": 16, "ri": 10, "pc": -3049.21, "pi": -476.85}, {"id": "BCB-005-CEN", "nome": "Reinaldo Jorge Fernandes", "im": 16, "rc": 10, "ri": 0, "pc": -775.36, "pi": 0.0}, {"id": "SSA-003-ITP", "nome": "Reinan dos Santos Teles", "im": 8, "rc": 6, "ri": 0, "pc": -328.02, "pi": 0.0}, {"id": "BPS-003-TRC", "nome": "Renê Nunes dos Santos", "im": 2, "rc": 2, "ri": 2, "pc": 0.0, "pi": 0.0}, {"id": "CGR-001-CEN", "nome": "Rogério Gomes Corsino", "im": 5, "rc": 5, "ri": 4, "pc": -552.03, "pi": -82.0}, {"id": "FLN-004-LAG", "nome": "Stefanie Maria Castro", "im": 16, "rc": 15, "ri": 2, "pc": -1323.92, "pi": -88.85}, {"id": "BVE-002-CEN", "nome": "Sérgio Ricardo Cunha", "im": 12, "rc": 11, "ri": 2, "pc": -386.89, "pi": -13.76}, {"id": "FLN-001-CON", "nome": "Thiago Reis", "im": 11, "rc": 11, "ri": 5, "pc": -982.03, "pi": -74.7}, {"id": "CGH-001-VMR", "nome": "Vinicius Vieira dos Reis", "im": 18, "rc": 17, "ri": 3, "pc": -890.48, "pi": -165.5}, {"id": "SSA-010-BRR", "nome": "William da Silva Santos", "im": 9, "rc": 9, "ri": 9, "pc": -1034.1, "pi": -216.06}];
+const brl = (v) => (v < -0.005 ? "−" : "") + "R$ " + Math.abs(v).toLocaleString("pt-BR", {maximumFractionDigits: 0});
+const sel = document.getElementById("franquia"), $ = (id) => document.getElementById(id);
+D.forEach(d => { const o = document.createElement("option"); o.value = d.id; o.textContent = d.nome + " (" + d.id + ")"; sel.appendChild(o); });
+const soma = (ls) => ls.reduce((a, d) => { for (const k of ["im","rc","ri","pc","pi"]) a[k] = (a[k] || 0) + d[k]; return a; }, {});
+function mostra() {
+  const d = sel.value ? D.find(x => x.id === sel.value) : soma(D);
+  $("ctx").textContent = (sel.value ? d.nome + " · " + d.id : "Todas as franquias com menos de 20 imóveis") + " · " + d.im + " imóveis ativos";
+  $("rc").textContent = d.rc + " de " + d.im; $("ri").textContent = d.ri + " de " + d.im;
+  $("pc").textContent = brl(d.pc); $("pi").textContent = brl(d.pi);
+  const quem = sel.value ? "Essa franquia" : "As " + D.length + " franquias", g = d.pi - d.pc;
+  $("frase").innerHTML = Math.abs(d.pc) < 1
+    ? quem + " não teve redução de taxa pela régua CLT; a simulação não muda nada."
+    : "Com a régua CLT, " + quem.toLowerCase() + (sel.value ? " perde <b>" : " perdem <b>") + brl(d.pc) + " por mês</b> na receita de limpeza. Com a lógica da diarista, " + (sel.value ? "perderia" : "perderiam") + " <b>" + brl(d.pi) + "</b>: <b>" + brl(g) + " por mês</b> a menos de perda.";
+}
+sel.addEventListener("change", () => { mostra(); try { localStorage.setItem("franquia-sim", sel.value); } catch (e) {} });
+try { const v = localStorage.getItem("franquia-sim"); if (v && D.some(x => x.id === v)) sel.value = v; } catch (e) {}
+mostra();
+</script>
+<footer>Elaborado por <b>Isabella Bino</b> · Backoffice de Franquias (Adm/Fin) · 02/12/2026 · Fontes: Sapron e Calculadora de Taxa de Limpeza.</footer>
+</main>
+</body>
+</html>
