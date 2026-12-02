@@ -12,14 +12,8 @@
 :root {
   --bg:#ffffff; --surface:#f5f7fa; --surface2:#ebf3fa; --line:#dce2e8;
   --ink:#1e1e1e; --muted:#5f6b77; --brand:#0e4e78; --brand2:#1982c4; --neg:#b0392b; --onbrand:#ffffff;
-  --font: "Inter", Arial, "Helvetica Neue", sans-serif;
+  --font: "Inter", Arial, "Helvetica Neue", sans-serif; color-scheme:light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg:#0f1a24; --surface:#16232f; --surface2:#17324a; --line:#2a3a48;
-  --ink:#e8eef3; --muted:#9aa8b5; --brand:#1d5f8f; --brand2:#5aaee6; --neg:#f08a7c; --onbrand:#ffffff; color-scheme:dark; } }
-:root[data-theme="dark"] {
-  --bg:#0f1a24; --surface:#16232f; --surface2:#17324a; --line:#2a3a48;
-  --ink:#e8eef3; --muted:#9aa8b5; --brand:#1d5f8f; --brand2:#5aaee6; --neg:#f08a7c; --onbrand:#ffffff; color-scheme:dark; }
 body { background:var(--bg); color:var(--ink); font-family:var(--font); font-size:15px; line-height:1.55; }
 .wrap { max-width:960px; margin:0 auto; padding-left:max(16px, env(safe-area-inset-left,0px)); padding-right:max(16px, env(safe-area-inset-right,0px)); padding-block:0 48px; }
 header.capa { background:var(--brand); color:var(--onbrand); }
