@@ -63,6 +63,8 @@ section.painel { margin-top:24px; background:var(--surface); padding:18px 20px; 
 .sel label { font-weight:700; color:var(--brand2); }
 .sel select { font:inherit; font-size:16px; padding:8px 10px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--ink); min-width:0; max-width:100%; flex:1 1 280px; }
 .sel select:focus-visible { outline:2px solid var(--brand2); outline-offset:1px; }
+.frase { margin:0; font-size:17px; line-height:1.5; max-width:70ch; }
+.frase b { color:var(--ink); }
 .ctx { margin:0; color:var(--muted); font-size:14px; }
 .cards { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
 .card { background:var(--bg); border:1px solid var(--line); padding:16px; display:grid; gap:6px; align-content:start; }
@@ -95,6 +97,7 @@ footer { margin-top:36px; font-size:12px; color:var(--muted); border-top:1px sol
     <select id="franquia"><option value="">Todas as 53 franquias</option></select>
   </div>
   <p class="ctx" id="ctx"></p>
+  <p class="frase" id="frase"></p>
   <div class="cards">
     <div class="card"><h3>Receita de limpeza</h3>
       <div class="lin"><span>Recebida por mês</span><b id="lr"></b></div>
@@ -178,6 +181,12 @@ function mostra() {
   const ml = Math.max(d.lr, d.ln, 1), mt = Math.max(d.tr, d.tn, 1);
   $("blr").style.width = (100 * Math.max(d.lr, 0) / ml) + "%"; $("bln").style.width = (100 * Math.max(d.ln, 0) / ml) + "%";
   $("btr").style.width = (100 * Math.max(d.tr, 0) / mt) + "%"; $("btn").style.width = (100 * Math.max(d.tn, 0) / mt) + "%";
+  const v = d.ln - d.lr, sv = (x) => (x > 0.5 ? "+" : "") + brl(x);
+  const quem = sel.value ? "Essa franquia" : "As " + D.length + " franquias";
+  const terá = sel.value ? "terá" : "terão";
+  $("frase").innerHTML = Math.abs(v) < 1
+    ? quem + " não " + terá + " diferença na receita de limpeza nem no repasse total."
+    : quem + " " + terá + " uma diferença de <b>" + sv(v) + " por mês</b> na receita de limpeza (" + pct(100 * v / d.lr) + ") e de <b>" + sv(v) + "</b> no repasse total (" + pct(100 * v / d.tr) + ").";
   const ig = d.im - d.dc - d.sb - d.sa;
   $("taxas").textContent = "Taxas de limpeza desde a calculadora: " + d.dc + " caíram, " + d.sb + " subiram, " + ig + " iguais e " + d.sa + " sem taxa antes. Comparado à taxa antiga, a limpeza muda " + brl(d.ia) + " por mês.";
 }
